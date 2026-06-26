@@ -1,0 +1,7 @@
+git clone https://YOUR_TOKEN@github.com/Silkkim02/mjsaju-app.git
+cd mjsaju-app
+git checkout -b claude/saju-interpretation-app-seo35j
+# index.html 파일 복사 후
+git add index.html
+git commit -m "사주팔자 명리학 조견표 HTML 앱 구현"
+git push -u origin claude/saju-interpretation-app-seo35j
