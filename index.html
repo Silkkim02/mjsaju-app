@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>사주팔자 명리학</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0e0c0a;
+      --bg2: #1a1612;
+      --bg3: #252118;
+      --gold: #c9a84c;
+      --gold2: #e8cc80;
+      --white: #f0e8d8;
+      --muted: #8a7d68;
+      --border: #3a3020;
+    }
+
+    body {
+      font-family: 'Noto Serif KR', 'Malgun Gothic', serif;
+      background: var(--bg);
+      color: var(--white);
+      min-height: 100vh;
+    }
+
+    header {
+      text-align: center;
+      padding: 2.5rem 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #1a1208 0%, var(--bg) 100%);
+    }
+
+    header h1 {
+      font-size: 2rem;
+      color: var(--gold2);
+      letter-spacing: 0.3em;
+      text-shadow: 0 0 20px rgba(201,168,76,0.4);
+    }
+
+    header p {
+      margin-top: 0.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+
+    .form-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .form-card h2 {
+      color: var(--gold);
+      font-size: 1rem;
+      letter-spacing: 0.2em;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-card h2::before {
+      content: '';
+      display: inline-block;
+      width: 3px;
+      height: 1em;
+      background: var(--gold);
+      border-radius: 2px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 0.4rem; }
+
+    .field label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    .field input, .field select {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--white);
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 0.65rem 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .field input:focus, .field select:focus { border-color: var(--gold); }
+    .field input::placeholder { color: #4a4030; }
+    .field select option { background: var(--bg3); }
+
+    .btn-row { margin-top: 1.5rem; display: flex; justify-content: center; }
+
+    .btn {
+      background: linear-gradient(135deg, #8b6914, var(--gold), #8b6914);
+      border: none;
+      border-radius: 8px;
+      color: #0e0c0a;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      padding: 0.8rem 3rem;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    #result { display: none; }
+
+    .result-header { text-align: center; margin-bottom: 2rem; }
+
+    .result-header .name {
+      font-size: 1.5rem;
+      color: var(--gold2);
+      letter-spacing: 0.2em;
+    }
+
+    .result-header .birth-info {
+      margin-top: 0.4rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .saju-table-wrap { overflow-x: auto; margin-bottom: 2rem; }
+
+    .saju-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 8px;
+      min-width: 480px;
+    }
+
+    .saju-table thead th {
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      padding-bottom: 0.5rem;
+      font-weight: 400;
+      text-align: center;
+    }
+
+    .pillar {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem 0.8rem;
+      text-align: center;
+      vertical-align: top;
+      width: 25%;
+    }
+
+    .pillar-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      margin-bottom: 1rem;
+    }
+
+    .gan { font-size: 2.4rem; font-weight: 700; line-height: 1; margin-bottom: 0.2rem; }
+    .gan-name { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.6rem; }
+    .divider { width: 40px; height: 1px; background: var(--border); margin: 0.6rem auto; }
+    .ji { font-size: 2.4rem; font-weight: 700; line-height: 1; margin-bottom: 0.2rem; }
+    .ji-name { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.8rem; }
+
+    .ohaeng-badge {
+      display: inline-block;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      padding: 0.2rem 0.7rem;
+      letter-spacing: 0.1em;
+      font-weight: 600;
+    }
+
+    .oh-목 { background: rgba(30,132,73,0.2); color: #58d68d; border: 1px solid #1e8449; }
+    .oh-화 { background: rgba(192,57,43,0.2); color: #ec7063; border: 1px solid #c0392b; }
+    .oh-토 { background: rgba(183,149,11,0.2); color: #f4d03f; border: 1px solid #b7950b; }
+    .oh-금 { background: rgba(150,150,160,0.2); color: #aab7b8; border: 1px solid #717d7e; }
+    .oh-수 { background: rgba(36,113,163,0.2); color: #5dade2; border: 1px solid #2471a3; }
+
+    .oh-목-text { color: #58d68d; }
+    .oh-화-text { color: #ec7063; }
+    .oh-토-text { color: #f4d03f; }
+    .oh-금-text { color: #aab7b8; }
+    .oh-수-text { color: #5dade2; }
+
+    .ohaeng-section, .ganji-section {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-title {
+      color: var(--gold);
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-title::before {
+      content: '';
+      display: inline-block;
+      width: 3px;
+      height: 1em;
+      background: var(--gold);
+      border-radius: 2px;
+    }
+
+    .ohaeng-bars { display: flex; flex-direction: column; gap: 0.7rem; }
+    .ohaeng-row { display: flex; align-items: center; gap: 1rem; }
+    .ohaeng-label { width: 60px; font-size: 0.82rem; display: flex; align-items: center; gap: 0.4rem; }
+
+    .ohaeng-bar-bg {
+      flex: 1;
+      background: var(--bg3);
+      border-radius: 4px;
+      height: 8px;
+      overflow: hidden;
+    }
+
+    .ohaeng-bar { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+    .ohaeng-count { width: 20px; text-align: right; font-size: 0.82rem; color: var(--muted); }
+
+    .ganji-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+
+    @media (min-width: 600px) {
+      .ganji-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .ganji-item {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem;
+      text-align: center;
+    }
+
+    .ganji-item .g-label { font-size: 0.7rem; color: var(--muted); margin-bottom: 0.3rem; }
+    .ganji-item .g-char { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.1rem; }
+    .ganji-item .g-hangul { font-size: 0.72rem; color: var(--muted); }
+
+    .notice {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 1.5rem;
+      line-height: 1.8;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>四柱八字</h1>
+  <p>사주팔자 명리학 조견표</p>
+</header>
+
+<div class="container">
+
+  <div class="form-card">
+    <h2>생년월일시 입력</h2>
+    <div class="form-grid">
+      <div class="field">
+        <label>이름</label>
+        <input type="text" id="inp-name" placeholder="홍길동" />
+      </div>
+      <div class="field">
+        <label>생년월일</label>
+        <input type="date" id="inp-date" />
+      </div>
+      <div class="field">
+        <label>태어난 시간</label>
+        <select id="inp-hour">
+          <option value="-1">시간 미상</option>
+          <option value="23">자시 (子時) 23:00~00:59</option>
+          <option value="1">축시 (丑時) 01:00~02:59</option>
+          <option value="3">인시 (寅時) 03:00~04:59</option>
+          <option value="5">묘시 (卯時) 05:00~06:59</option>
+          <option value="7">진시 (辰時) 07:00~08:59</option>
+          <option value="9">사시 (巳時) 09:00~10:59</option>
+          <option value="11">오시 (午時) 11:00~12:59</option>
+          <option value="13">미시 (未時) 13:00~14:59</option>
+          <option value="15">신시 (申時) 15:00~16:59</option>
+          <option value="17">유시 (酉時) 17:00~18:59</option>
+          <option value="19">술시 (戌時) 19:00~20:59</option>
+          <option value="21">해시 (亥時) 21:00~22:59</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>성별</label>
+        <select id="inp-gender">
+          <option value="male">남성 (男)</option>
+          <option value="female">여성 (女)</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="calculate()">사주 보기</button>
+    </div>
+  </div>
+
+  <div id="result">
+    <div class="result-header">
+      <div class="name" id="res-name"></div>
+      <div class="birth-info" id="res-info"></div>
+    </div>
+
+    <div class="saju-table-wrap">
+      <table class="saju-table">
+        <thead>
+          <tr>
+            <th>시주 (時柱)</th>
+            <th>일주 (日柱)</th>
+            <th>월주 (月柱)</th>
+            <th>년주 (年柱)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="pillar" id="p-si"></td>
+            <td class="pillar" id="p-il"></td>
+            <td class="pillar" id="p-wol"></td>
+            <td class="pillar" id="p-nyeon"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ganji-section">
+      <div class="section-title">간지 상세</div>
+      <div class="ganji-grid" id="ganji-detail"></div>
+    </div>
+
+    <div class="ohaeng-section">
+      <div class="section-title">오행 분포</div>
+      <div class="ohaeng-bars" id="ohaeng-bars"></div>
+    </div>
+
+    <p class="notice">
+      ※ 본 표는 양력 기준 절기 근사값으로 계산됩니다.<br/>
+      정확한 명리 감정은 절기(節氣) 기준 전문가 상담을 권장합니다.
+    </p>
+  </div>
+
+</div>
+
+<script>
+const GAN = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+const GAN_KR = ['갑','을','병','정','무','기','경','신','임','계'];
+const JI = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const JI_KR = ['자','축','인','묘','진','사','오','미','신','유','술','해'];
+const JI_ANIMAL = ['쥐','소','호랑이','토끼','용','뱀','말','양','원숭이','닭','개','돼지'];
+
+const GAN_OH = ['목','목','화','화','토','토','금','금','수','수'];
+const JI_OH  = ['수','토','목','목','토','화','화','토','금','금','토','수'];
+
+const OH_BAR_COLOR = { 목:'#58d68d', 화:'#ec7063', 토:'#f4d03f', 금:'#aab7b8', 수:'#5dade2' };
+
+const REF_MS  = new Date(2000, 0, 1).getTime();
+const REF_GAN = 6;
+const REF_JI  = 6;
+
+function getDayGanJi(year, month, day) {
+  const diff = Math.round((new Date(year, month-1, day).getTime() - REF_MS) / 86400000);
+  return [((REF_GAN+diff)%10+10)%10, ((REF_JI+diff)%12+12)%12];
+}
+
+function getYearGanJi(year) {
+  return [((year-4)%10+10)%10, ((year-4)%12+12)%12];
+}
+
+const MONTH_JI       = [1,2,3,4,5,6,7,8,9,10,11,0];
+const MONTH_GAN_BASE = [2,4,6,8,0];
+
+function getMonthGanJi(yearGan, month) {
+  const jIdx  = MONTH_JI[month-1];
+  const order = (jIdx-2+12)%12;
+  const gIdx  = (MONTH_GAN_BASE[yearGan%5]+order)%10;
+  return [gIdx, jIdx];
+}
+
+function getHourJiIdx(hour) {
+  return hour === 23 ? 0 : Math.floor((hour+1)/2);
+}
+
+const HOUR_GAN_BASE = [0,2,4,6,8];
+
+function getHourGanJi(dayGan, hour) {
+  const jIdx = getHourJiIdx(hour);
+  const gIdx = (HOUR_GAN_BASE[dayGan%5]+jIdx)%10;
+  return [gIdx, jIdx];
+}
+
+function pillarHTML(gIdx, jIdx, label) {
+  const gOh = GAN_OH[gIdx], jOh = JI_OH[jIdx];
+  return `
+    <div class="pillar-label">${label}</div>
+    <div class="gan oh-${gOh}-text">${GAN[gIdx]}</div>
+    <div class="gan-name">${GAN_KR[gIdx]} (${gOh})</div>
+    <div class="divider"></div>
+    <div class="ji oh-${jOh}-text">${JI[jIdx]}</div>
+    <div class="ji-name">${JI_KR[jIdx]}시 · ${JI_ANIMAL[jIdx]} (${jOh})</div>
+    <span class="ohaeng-badge oh-${gOh}">${gOh}</span>&thinsp;
+    <span class="ohaeng-badge oh-${jOh}">${jOh}</span>
+  `;
+}
+
+function calculate() {
+  const name    = document.getElementById('inp-name').value.trim() || '이름 없음';
+  const dateVal = document.getElementById('inp-date').value;
+  const hourVal = parseInt(document.getElementById('inp-hour').value);
+  const gender  = document.getElementById('inp-gender').value;
+
+  if (!dateVal) { alert('생년월일을 입력해주세요.'); return; }
+
+  const [y, m, d] = dateVal.split('-').map(Number);
+  const [yg, yj]  = getYearGanJi(y);
+  const [mg, mj]  = getMonthGanJi(yg, m);
+  const [dg, dj]  = getDayGanJi(y, m, d);
+  const hasHour   = hourVal >= 0;
+  let sg = null, sj = null;
+  if (hasHour) [sg, sj] = getHourGanJi(dg, hourVal);
+
+  document.getElementById('res-name').textContent =
+    name + ' ' + (gender === 'male' ? '(男)' : '(女)');
+  document.getElementById('res-info').textContent =
+    `${y}년 ${m}월 ${d}일` +
+    (hasHour ? ` · ${JI_KR[getHourJiIdx(hourVal)]}시` : '') +
+    ' · 양력';
+
+  document.getElementById('p-nyeon').innerHTML = pillarHTML(yg, yj, '년주 (年柱)');
+  document.getElementById('p-wol').innerHTML   = pillarHTML(mg, mj, '월주 (月柱)');
+  document.getElementById('p-il').innerHTML    = pillarHTML(dg, dj, '일주 (日柱) ☆');
+  document.getElementById('p-si').innerHTML    = hasHour
+    ? pillarHTML(sg, sj, '시주 (時柱)')
+    : '<div class="pillar-label">시주 (時柱)</div><div style="color:var(--muted);font-size:0.85rem;margin-top:1rem">시간 미입력</div>';
+
+  const allOh = [];
+  [[yg,yj],[mg,mj],[dg,dj]].forEach(([g,j]) => allOh.push(GAN_OH[g], JI_OH[j]));
+  if (hasHour) allOh.push(GAN_OH[sg], JI_OH[sj]);
+
+  const ohCount = {목:0, 화:0, 토:0, 금:0, 수:0};
+  allOh.forEach(o => ohCount[o]++);
+  const total = allOh.length;
+
+  document.getElementById('ohaeng-bars').innerHTML =
+    Object.entries(ohCount).map(([oh, cnt]) => `
+      <div class="ohaeng-row">
+        <div class="ohaeng-label">
+          <span class="ohaeng-badge oh-${oh}" style="font-size:0.7rem">${oh}</span>
+        </div>
+        <div class="ohaeng-bar-bg">
+          <div class="ohaeng-bar" style="width:${(cnt/total*100).toFixed(0)}%;background:${OH_BAR_COLOR[oh]}"></div>
+        </div>
+        <div class="ohaeng-count">${cnt}</div>
+      </div>
+    `).join('');
+
+  const cards = [
+    {label:'년주', title:'년간',    ch:GAN[yg], kr:GAN_KR[yg], oh:GAN_OH[yg]},
+    {label:'년주', title:'년지',    ch:JI[yj],  kr:JI_KR[yj]+'('+JI_ANIMAL[yj]+')', oh:JI_OH[yj]},
+    {label:'월주', title:'월간',    ch:GAN[mg], kr:GAN_KR[mg], oh:GAN_OH[mg]},
+    {label:'월주', title:'월지',    ch:JI[mj],  kr:JI_KR[mj]+'('+JI_ANIMAL[mj]+')', oh:JI_OH[mj]},
+    {label:'일주', title:'일간 ☆', ch:GAN[dg], kr:GAN_KR[dg], oh:GAN_OH[dg]},
+    {label:'일주', title:'일지',    ch:JI[dj],  kr:JI_KR[dj]+'('+JI_ANIMAL[dj]+')', oh:JI_OH[dj]},
+  ];
+  if (hasHour) cards.push(
+    {label:'시주', title:'시간', ch:GAN[sg], kr:GAN_KR[sg], oh:GAN_OH[sg]},
+    {label:'시주', title:'시지', ch:JI[sj],  kr:JI_KR[sj]+'('+JI_ANIMAL[sj]+')', oh:JI_OH[sj]}
+  );
+
+  document.getElementById('ganji-detail').innerHTML = cards.map(c => `
+    <div class="ganji-item">
+      <div class="g-label">${c.label} · ${c.title}</div>
+      <div class="g-char oh-${c.oh}-text">${c.ch}</div>
+      <div class="g-hangul">${c.kr} · ${c.oh}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('result').style.display = 'block';
+  document.getElementById('result').scrollIntoView({behavior:'smooth', block:'start'});
+}
+</script>
+</body>
+</html>
